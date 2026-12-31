@@ -1,9 +1,10 @@
-#include <algorithm>
+#include <array>
 #include <cstddef>
 #include <limits>
+#include <stdexcept>
 #include <type_traits>
 #include <utility>
-#include <bits/stdc++.h>
+#include <vector>
 
 template<int v = 0, typename ...Args>
 bool is_non_negative_integer(const Args&...args) {
@@ -18,7 +19,7 @@ public:
         typename = std::enable_if_t<(std::is_integral_v<E> && ...)>>
     Flat(const E&...extent) {
         if (!is_non_negative_integer<1>(extent...)) {
-            throw std::out_of_range("Negative index");
+            throw std::invalid_argument("Extents must be positive");
         }
         extent_ = {
             static_cast<size_t>(extent)...
@@ -26,10 +27,10 @@ public:
         size_t num = 1;
         size_[D] = num;
         for (int i = D - 1; i >= 0; i --) {
-            num *= extent_[i];
-            if (num > std::numeric_limits<size_t>::max() / 2) {
+            if (num > std::numeric_limits<size_t>::max() / extent_[i]) {
                 throw std::overflow_error("Array size overflow");
             }
+            num *= extent_[i];
             size_[i] = num;
         }
         data_.assign(size_.front(), T{});
@@ -52,7 +53,7 @@ public:
         return data_[index(extent...)];
     }
 
-    T *data() const {
+    T *data() {
         return data_.data();
     }
 
@@ -61,7 +62,7 @@ public:
     }
 
     size_t extent(size_t i) const {
-        return extent_[i - 1];
+        return extent_[i];
     }  
 private:
     template<typename...E>

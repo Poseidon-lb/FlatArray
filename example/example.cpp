@@ -1,4 +1,5 @@
 #include "FlatArray.hpp"
+#include <iostream>
 
 int main() {
     Flat<int, 3> f(3, 2, 2);
